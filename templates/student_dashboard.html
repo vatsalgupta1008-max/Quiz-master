@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+
+{% block title %}Student Dashboard - Quiz Master{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center text-primary">Welcome to Student Dashboard</h1>
+    <hr>
+
+    <!-- Display All Available Quizzes -->
+    <h4 class="mb-4">Available Quizzes</h4>
+    {% if quizzes %}
+    <table class="table table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Chapter</th>
+                <th>Quiz Title</th>
+                <th>Description</th>
+                <th>Previous Scores (All Attempts)</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for quiz, subject in quizzes %}
+            <tr>
+                <td>{{ subject.subject_name }}</td>
+                <td>{{ quiz.chapter_name }}</td>
+                <td>{{ quiz.title }}</td>
+                <td>{{ quiz.description }}</td>
+                <td>
+                    {% if quiz.quiz_id in all_scores %}
+                        {% for score in all_scores[quiz.quiz_id] %}
+                            Attempt {{ loop.index }}: {{ score }} / {{ quiz.questions|length }}<br>
+                        {% endfor %}
+                    {% else %}
+                        Not Attempted
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('start_quiz', quiz_id=quiz.quiz_id) }}" class="btn btn-success btn-sm">Start Quiz</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No quizzes available. Please check back later.</p>
+    {% endif %}
+</div>
+{% endblock %}

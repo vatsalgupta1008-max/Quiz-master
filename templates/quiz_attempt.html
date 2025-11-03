@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+
+{% block title %}Quiz Attempt - Quiz Master{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center text-primary">Attempt Quiz: {{ quiz.title }}</h1>
+    <p class="text-muted">Subject: {{ quiz.subject_name }}</p>
+    <p class="text-muted">Time Limit: 30 minutes</p>
+    <hr>
+
+    <!-- Countdown Timer -->
+    <div id="timer" class="text-danger fw-bold">Time Remaining: 30:00</div>
+    
+    <!-- Quiz Form -->
+    <form method="post" action="{{ url_for('submit_quiz',quiz_id=quiz.quiz_id) }}">
+        {% for question in questions %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5>Q{{ loop.index }}. {{ question.question_text }}</h5>
+                {% for option in question.options %}
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" id="option{{ option.option_id }}" name="question_{{ question.question_id }}" value="{{ option.option_id }}">
+                    <label class="form-check-label" for="option{{ option.option_id }}">
+                        {{ option.option_text }}
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Submit Quiz</button>
+    </form>
+</div>
+
+<!-- Countdown Timer Script -->
+<script>
+    let timeLeft = 1800; // 30 minutes
+    const timerElement = document.getElementById("timer");
+
+    function updateTimer() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerElement.textContent = `Time Remaining: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        if (timeLeft <= 0) {
+            alert("Time's up! Submitting quiz...");
+            document.querySelector("form").submit();
+        } else {
+            timeLeft--;
+            setTimeout(updateTimer, 1000);
+        }
+    }
+    updateTimer();
+</script>
+{% endblock %}

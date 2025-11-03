@@ -1,0 +1,156 @@
+{% extends 'layout.html' %}
+
+{% block title %}Participant Dashboard - Quiz Summary{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center text-primary">📊 Participant Dashboard - Quiz Summary</h1>
+    <hr>
+
+    <!-- Chart Section with Cards -->
+    <div class="row">
+        <!-- Attempt History Chart -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-4 mb-4 bg-white rounded">
+                <h4 class="text-center text-info">📝 Your Quiz Attempt History</h4>
+                <canvas id="attemptHistoryChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Score Progress Chart -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-4 mb-4 bg-white rounded">
+                <h4 class="text-center text-success">📈 Your Score Progress Over Time</h4>
+                <canvas id="scoreProgressChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <!-- Category-wise Performance -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-4 mb-4 bg-white rounded">
+                <h4 class="text-center text-warning">📚 Your Performance by Category</h4>
+                <canvas id="categoryPerformanceChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Score Comparison Chart -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-4 mb-4 bg-white rounded">
+                <h4 class="text-center text-danger">🏆 Your Score Compared to Others</h4>
+                <canvas id="scoreComparisonChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Chart Customization -->
+<script>
+    // Gradient Function
+    function createGradient(ctx, color1, color2) {
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, color1);
+        gradient.addColorStop(1, color2);
+        return gradient;
+    }
+
+    // Attempt History Chart
+    const attemptData = {{ attempt_data|tojson }};
+    const attemptCtx = document.getElementById('attemptHistoryChart').getContext('2d');
+    new Chart(attemptCtx, {
+        type: 'bar',
+        data: {
+            labels: attemptData.labels,
+            datasets: [{
+                label: 'Number of Attempts',
+                data: attemptData.data,
+                backgroundColor: createGradient(attemptCtx, '#007bff', '#0056b3'),
+                borderColor: '#0056b3',
+                borderWidth: 1,
+                hoverBackgroundColor: '#003366'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    // Score Progress Chart
+    const scoreProgressData = {{ score_progress_data|tojson }};
+    const scoreProgressCtx = document.getElementById('scoreProgressChart').getContext('2d');
+    new Chart(scoreProgressCtx, {
+        type: 'line',
+        data: {
+            labels: scoreProgressData.labels,
+            datasets: [{
+                label: 'Score',
+                data: scoreProgressData.data,
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.2)',
+                borderWidth: 2,
+                pointRadius: 5,
+                pointBackgroundColor: '#fff',
+                pointBorderColor: '#28a745',
+                hoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    // Category Performance Chart
+    const categoryData = {{ category_data|tojson }};
+    const categoryCtx = document.getElementById('categoryPerformanceChart').getContext('2d');
+    new Chart(categoryCtx, {
+        type: 'pie',
+        data: {
+            labels: categoryData.labels,
+            datasets: [{
+                label: 'Performance',
+                data: categoryData.data,
+                backgroundColor: ['#007bff', '#ffc107', '#28a745', '#dc3545', '#17a2b8'],
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    // Score Comparison Chart
+    const comparisonData = {{ comparison_data|tojson }};
+    const comparisonCtx = document.getElementById('scoreComparisonChart').getContext('2d');
+    new Chart(comparisonCtx, {
+        type: 'doughnut',
+        data: {
+            labels: comparisonData.labels,
+            datasets: [{
+                label: 'Score Comparison',
+                data: comparisonData.data,
+                backgroundColor: ['#007bff', '#ffc107', '#dc3545'],
+                hoverOffset: 15
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends 'layout.html' %}
+
+{% block title %}Admin Dashboard - Quiz Master Summary{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center text-primary">📊 Admin Dashboard - Quiz Summary</h1>
+    <hr>
+
+    <!-- Chart Section with Card Design -->
+    <div class="row">
+        <!-- Total Quizzes per Subject -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-4 mb-4 bg-white rounded">
+                <h4 class="text-center text-info">📘 Total Quizzes per Subject</h4>
+                <canvas id="quizzesChart"></canvas>
+            </div>
+        </div>
+
+        <!-- User Attempt Statistics -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-4 mb-4 bg-white rounded">
+                <h4 class="text-center text-success">🧑‍💻 Quiz Attempts per User</h4>
+                <canvas id="attemptsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <!-- Average Scores per Quiz -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-4 mb-4 bg-white rounded">
+                <h4 class="text-center text-warning">📊 Average Scores per Quiz</h4>
+                <canvas id="scoresChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Total Users by Role -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-4 mb-4 bg-white rounded">
+                <h4 class="text-center text-danger">👥 Total Users by Role</h4>
+                <canvas id="usersChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Chart Customization -->
+<script>
+    // Gradient Function
+    function createGradient(ctx, color1, color2) {
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, color1);
+        gradient.addColorStop(1, color2);
+        return gradient;
+    }
+
+    // Quizzes per Subject Chart
+    const quizzesData = {{ quizzes_data|tojson }};
+    const quizzesCtx = document.getElementById('quizzesChart').getContext('2d');
+    new Chart(quizzesCtx, {
+        type: 'bar',
+        data: {
+            labels: quizzesData.labels,
+            datasets: [{
+                label: 'Number of Quizzes',
+                data: quizzesData.data,
+                backgroundColor: createGradient(quizzesCtx, '#007bff', '#0056b3'),
+                borderColor: '#0056b3',
+                borderWidth: 1,
+                hoverBackgroundColor: '#003366'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    // Attempts per User Chart
+    const attemptsData = {{ attempts_data|tojson }};
+    const attemptsCtx = document.getElementById('attemptsChart').getContext('2d');
+    new Chart(attemptsCtx, {
+        type: 'doughnut',
+        data: {
+            labels: attemptsData.labels,
+            datasets: [{
+                label: 'Attempts',
+                data: attemptsData.data,
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4CAF50'],
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    // Scores per Quiz Chart
+    const scoresData = {{ scores_data|tojson }};
+    const scoresCtx = document.getElementById('scoresChart').getContext('2d');
+    new Chart(scoresCtx, {
+        type: 'line',
+        data: {
+            labels: scoresData.labels,
+            datasets: [{
+                label: 'Average Score',
+                data: scoresData.data,
+                borderColor: '#FF5733',
+                backgroundColor: 'rgba(255, 87, 51, 0.1)',
+                borderWidth: 2,
+                pointRadius: 5,
+                pointBackgroundColor: '#fff',
+                pointBorderColor: '#FF5733',
+                hoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    // Users by Role Chart
+    const usersData = {{ users_data|tojson }};
+    const usersCtx = document.getElementById('usersChart').getContext('2d');
+    new Chart(usersCtx, {
+        type: 'pie',
+        data: {
+            labels: usersData.labels,
+            datasets: [{
+                label: 'Users',
+                data: usersData.data,
+                backgroundColor: ['#007bff', '#ffc107', '#28a745', '#dc3545'],
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+</script>
+{% endblock %}

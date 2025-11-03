@@ -1,0 +1,185 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin Dashboard - Quiz Master{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center text-primary">Admin Dashboard - Quiz Master</h1>
+    <hr>
+
+    <!-- ===================== Add Subject Section ===================== -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4>Add New Subject</h4>
+            <form method="post" action="{{ url_for('add_subject') }}">
+                <label for="subject_name">Subject Name:</label>
+                <input type="text" class="form-control" id="subject_name" name="subject_name" required>
+                <button type="submit" class="btn btn-success mt-2">Add Subject</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================== Manage Subjects ===================== -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4>Manage Subjects</h4>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Subject Name</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for subject in subjects %}
+                    <tr>
+                        <td>{{ subject.subject_name }}</td>
+                        <td>
+                            <form method="post" action="{{ url_for('edit_subject', subject_id=subject.subject_id) }}" class="d-inline">
+                                <input type="text" name="new_subject_name" placeholder="Edit Subject" required>
+                                <button type="submit" class="btn btn-warning btn-sm">Edit</button>
+                            </form>
+
+                            <a href="{{ url_for('delete_subject', subject_id=subject.subject_id) }}" class="btn btn-danger btn-sm">Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===================== Add Chapter and Quiz Section ===================== -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4>Create Chapter-Wise Quiz</h4>
+            <form method="post" action="{{ url_for('add_quiz') }}">
+                <label for="subject_id">Select Subject:</label>
+                <select class="form-control" id="subject_id" name="subject_id" required>
+                    <option value="">Select a Subject</option>
+                    {% for subject in subjects %}
+                    <option value="{{ subject.subject_id }}">{{ subject.subject_name }}</option>
+                    {% endfor %}
+                </select>
+                
+                <label for="chapter_name" class="mt-2">Chapter Name:</label>
+                <input type="text" class="form-control" id="chapter_name" name="chapter_name" required>
+
+                <label for="quiz_title" class="mt-2">Quiz Title:</label>
+                <input type="text" class="form-control" id="quiz_title" name="quiz_title" required>
+
+                <label for="quiz_description" class="mt-2">Quiz Description:</label>
+                <textarea class="form-control" id="quiz_description" name="quiz_description"></textarea>
+
+                <label for="quiz_date" class="mt-2">Quiz Date:</label>
+                <input type="date" class="form-control" id="quiz_date" name="quiz_date" required>
+
+                <label for="quiz_timer" class="mt-2">Set Timer (HH:MM):</label>
+                <input type="time" class="form-control" id="quiz_timer" name="quiz_timer" required>
+
+                <button type="submit" class="btn btn-primary mt-2">Create Quiz</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================== Manage Quizzes ===================== -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4>Manage Quizzes</h4>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Quiz Title</th>
+                        <th>Chapter Name</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for quiz in quizzes %}
+                    <tr>
+                        <td>{{ quiz.title }}</td>
+                        <td>{{ quiz.chapter_name }}</td>
+                        <td>
+                            <form method="post" action="{{ url_for('edit_quiz', quiz_id=quiz.quiz_id) }}" class="d-inline">
+                                <input type="text" name="new_quiz_title" placeholder="Edit Quiz Title" required>
+                                <button type="submit" class="btn btn-warning btn-sm">Edit</button>
+                            </form>
+
+                            <a href="{{ url_for('delete_quiz', quiz_id=quiz.quiz_id) }}" class="btn btn-danger btn-sm">Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===================== Add Multiple Questions and Options Section ===================== -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4>Add Questions and Options (Up to 10 Questions)</h4>
+            <form method="post" action="{{ url_for('add_question') }}">
+                <label for="quiz_id">Select Quiz:</label>
+                <select class="form-control" id="quiz_id" name="quiz_id" required>
+                    <option value="">Select a Quiz</option>
+                    {% for quiz in quizzes %}
+                    <option value="{{ quiz.quiz_id }}">{{ quiz.title }}</option>
+                    {% endfor %}
+                </select>
+
+                <!-- Loop for 10 Questions -->
+                {% for i in range(1, 11) %}
+                <div class="border p-3 mb-3">
+                    <h5>Question {{ i }}</h5>
+                    <label for="question_text_{{ i }}">Question Text:</label>
+                    <textarea class="form-control" id="question_text_{{ i }}" name="question_text_{{ i }}" required></textarea>
+
+                    <label class="mt-2">Options:</label>
+                    <input type="text" class="form-control mb-2" name="option_{{ i }}_1" placeholder="Option 1" required>
+                    <input type="text" class="form-control mb-2" name="option_{{ i }}_2" placeholder="Option 2" required>
+                    <input type="text" class="form-control mb-2" name="option_{{ i }}_3" placeholder="Option 3" required>
+                    <input type="text" class="form-control mb-2" name="option_{{ i }}_4" placeholder="Option 4" required>
+
+                    <label for="correct_option_{{ i }}" class="mt-2">Correct Answer (Select Option Number 1-4):</label>
+                    <input type="number" class="form-control" id="correct_option_{{ i }}" name="correct_option_{{ i }}" min="1" max="4" required>
+                </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-success mt-2">Add Questions</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================== Manage Questions ===================== -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4>Manage Questions</h4>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Question</th>
+                        <th>Quiz Title</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for question in questions %}
+                    <tr>
+                        <td>{{ question.question_text }}</td>
+                        <td>{{ question.quiz.title }}</td>
+                        <td>
+                            <form method="post" action="{{ url_for('edit_question', question_id=question.question_id) }}" class="d-inline">
+                                <input type="text" name="new_question_text" placeholder="Edit Question" required>
+                                <button type="submit" class="btn btn-warning btn-sm">Edit</button>
+                            </form>
+
+                            <a href="{{ url_for('delete_question', question_id=question.question_id) }}" class="btn btn-danger btn-sm">Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

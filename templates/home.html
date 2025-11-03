@@ -1,0 +1,37 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center vh-100" style="background: linear-gradient(135deg, #000428, #004e92);">
+  <div class="text-center">
+    <!-- Gradient Card for Heading -->
+    <h1 class="fw-bold text-white" style="background: linear-gradient(45deg, #00c6ff, #0072ff); padding: 20px 50px; border-radius: 50px; display: inline-block; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);">
+      🚀 Welcome to <span style="color: #ffe600;">Quiz Master</span>
+    </h1>
+    
+    <!-- Subtitle with Animation -->
+    <p class="mt-4 text-light fs-5" style="animation: fadeInUp 1.5s ease;">
+      Challenge yourself with exciting quizzes and test your knowledge!
+    </p>
+
+    
+  </div>
+</div>
+
+<!-- CSS for Animation and Hover Effect -->
+<style>
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  a:hover {
+    transform: translateY(-5px);
+  }
+</style>
+{% endblock %}
