@@ -75,8 +75,6 @@ Run the Flask app
 python app.py
 
 
-Open your browser
-Visit http://127.0.0.1:5000/
 
 🧩 Core Functionalities
 
@@ -91,13 +89,6 @@ Timed Quizzes: Each quiz runs with a countdown timer
 Result Evaluation: Automatic scoring and result display
 
 Responsive UI: Built with Bootstrap for all device sizes
-
-📸 Screenshots
-
-(Add your screenshots here — for example:)
-
-![Dashboard Screenshot](static/images/dashboard.png)
-![Quiz Attempt Page](static/images/quiz_attempt.png)
 
 🎯 Future Enhancements
 
